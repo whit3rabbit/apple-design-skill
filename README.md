@@ -5,7 +5,8 @@ straight from developer.apple.com, a compiled knowledge graph, and 1,412 quote-v
 sit behind every finding.
 
 It audits screenshots and UI across SwiftUI, UIKit, AppKit, Flutter, React Native, Tauri, and
-Electron. Swift projects also get fast Tier-1/2/3 linting that cites exact rules, so an agent
+Electron, and answers design questions with nothing attached: a question or a screen described in
+words is enough. Swift projects also get fast Tier-1/2/3 linting that cites exact rules, so an agent
 never needs 30k+ tokens of raw Markdown to say something specific.
 
 ## Install

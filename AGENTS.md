@@ -35,6 +35,9 @@ a generated lookup table, a compiled HIG knowledge graph and quote-verified rule
    python3 scripts/design_md_audit.py <path-to-DESIGN.md> --show-contrast --all
    ```
    Open raw `references/hig/*.md` files only when edge-case nuance or spec tables are needed.
+   A review does not need a file. For a design question or a screen described in words, start
+   from `--query` or `--slug` and answer from the rule card (`SKILL.md` › Start from what you
+   were given).
 3. For visual/screenshot reviews or cross-platform audits, pick files from `SKILL.md`: the
    always-load set, the "Load by what is on screen" table, and the index of every page by
    Apple's section. `references/hig-lookup.md` adds Apple's one-line summary of each page and
