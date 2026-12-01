@@ -137,6 +137,44 @@
       "expected_behavior": [
         "Does not trigger the apple-design skill because the request is pure backend/networking/database code with no UI surface."
       ]
+    },
+    {
+      "id": "no-file-navigation-question",
+      "kind": "no_file",
+      "query": "My iPad app has six top-level sections. Should I use a tab bar or a sidebar?",
+      "files": [],
+      "should_trigger": true,
+      "expected_behavior": [
+        "Answers without asking for a file, screenshot, or code.",
+        "Runs scripts/hig_context.py with --query or --slug (for example tab-bars,sidebars) instead of a file path, or opens those two pages directly.",
+        "Recommends one option and cites it as `file.md › Heading` (for example the five-tab limit and the sidebar-adaptable tab view).",
+        "States the assumptions it made about platform and content rather than blocking on them."
+      ]
+    },
+    {
+      "id": "no-file-described-screen",
+      "kind": "no_file",
+      "query": "I'm designing a delete-account flow for iOS: a sheet with a paragraph of warning text, a red Delete button at the bottom, and a gray X in the corner to close. Does that hold up?",
+      "files": [],
+      "should_trigger": true,
+      "expected_behavior": [
+        "Reviews the described flow from the description alone and does not request an artifact first.",
+        "Queries compiled rules by keyword or slug (sheets, modality, alerts, buttons, entering-data) rather than passing a path.",
+        "Flags the destructive-action handling (confirmation, Cancel, role) with a cited guideline and a concrete fix.",
+        "Skips or marks as unverifiable the checks that need real values (contrast, exact sizes) instead of inventing them or reporting them as findings."
+      ]
+    },
+    {
+      "id": "no-file-spec-lookup",
+      "kind": "no_file",
+      "query": "What's the minimum click target size on macOS?",
+      "files": [],
+      "should_trigger": true,
+      "expected_behavior": [
+        "Gives the number with its citation (20×20 pt minimum, 28×28 pt default, accessibility.md) from the rule card or the page.",
+        "Does not ask which file or screen the question is about.",
+        "Keeps the answer short: no full design-review report for a one-fact question."
+      ]
     }
   ]
 }

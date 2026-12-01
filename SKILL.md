@@ -3,15 +3,17 @@
 # field, so it intentionally differs from the repo directory name (apple-design-skill).
 name: apple-design
 description: >
-  UI/UX design reviewer and Apple HIG code guide with a design-craft lens for iOS, iPadOS, macOS
-  (SwiftUI, UIKit, AppKit) and cross-platform apps (Flutter, React Native, Tauri, Electron). Use
-  for UI audits, HIG compliance, accessibility, dark mode, Liquid Glass, navigation, iPhone Duo,
-  Apple Pay, widgets/Live Activities, onboarding, forms, app icons, generative AI UX, App Review
-  design rejections, retro Apple looks, auditing or validating `DESIGN.md` specs and design-system
-  packages (Google Stitch `DESIGN.md`, `design.extensions.yaml`, Open Design `manifest.json`/`tokens.css`,
-  Claude Design `design-system.json`/`tokens.json`, Designer-MCP capture packages, code-to-spec drift),
-  building or linting SwiftUI/UIKit/AppKit views/PR diffs, parsing Xcode `performAccessibilityAudit()` `.xcresult`/logs, or "make this look less generic" /
-  "is this good UI". Do not trigger on backend, networking, database, CLI, or non-UI code reviews.
+  UI/UX design reviewer and Apple HIG guide with a design-craft lens for iOS, iPadOS, macOS
+  (SwiftUI, UIKit, AppKit) and cross-platform apps (Flutter, React Native, Tauri, Electron). Works
+  from whatever is given, and no file is required: a design question, a screen described in words,
+  a screenshot, source files, a PR diff, a `DESIGN.md` or design-system package (Google Stitch,
+  Open Design, Claude Design, Designer-MCP capture), or an Xcode `performAccessibilityAudit()`
+  `.xcresult`/log. Use for UI audits, HIG compliance, accessibility, dark mode, Liquid Glass,
+  navigation, iPhone Duo, Apple Pay, widgets/Live Activities, onboarding, forms, app icons,
+  generative AI UX, App Review design rejections, retro Apple looks, building or linting
+  SwiftUI/UIKit/AppKit views, or "make this look less generic" / "is this good UI" / "should this
+  be a tab bar or a sidebar". Do not trigger on backend, networking, database, CLI, or non-UI code
+  reviews.
 ---
 
 # Apple Design Skill
@@ -20,6 +22,24 @@ Act as two roles at once: a senior Apple HIG reviewer (keeps the design honest t
 a small-studio design lead (keeps it from looking templated). Translate Apple vocabulary into the
 user's framework without watering down the principle.
 
+## Start from what you were given
+
+A file is never required. Pick the row that matches the input and take its first step. Ask for an
+artifact only when the verdict depends on a measurement you cannot infer, and say which one.
+
+| Given | First step |
+| --- | --- |
+| A design question, or a screen described in words | `hig_context.py --query "<keywords>"` (add `--platform ios\|ipados\|macos`), or `--slug <pages>` when you know the pages. Answer from the rule card and cite it. Do not ask for a file. |
+| A screenshot | Five-lens review below. `hig_context.py --slug <pages for the components visible> --no-fixes`. Mark sampled sizes and contrast as estimates. |
+| Source files | `hig_context.py <path> --scan`, plus `hig_lint.py <path>` for Swift and `Info.plist`. |
+| A diff or PR | `hig_context.py --diff --repo <dir> --check-static` |
+| A `DESIGN.md` or design-system package | `design_md_audit.py <path-or-dir> --show-contrast --all` |
+| An `.xcresult` bundle or `xcodebuild` log | `hig_runtime_audit.py --xcresult <bundle>` |
+
+For the first row, take the platform, the components, and the user's goal from their words, state
+what you assumed, and give the recommendation. "Tab bar or sidebar for six sections on iPad" is
+answerable from `--query "tab bar sidebar top-level navigation" --platform ipados` alone.
+
 ## Token-first reference workflow
 
 Never read `rules/hig-rules.json` directly (1.5 MB) and never load all of `references/hig/` (~292k
@@ -27,7 +47,7 @@ tokens). Query the compiled 3-tier scripts first (~97% token savings vs. raw Mar
 
 | Tool / Path | When to use |
 | --- | --- |
-| `scripts/hig_context.py` | **Default first step.** Emits a `<900`-token verified rule card from `rules/graph.json` + `rules/hig-rules.json`. Scans `.swift`, `.dart` (Flutter), `.tsx`/`.jsx` (React Native), and `.vue`/`.html`/`.css` (Tauri/Electron/Web) files (`--scan` groups best practices per detected component+line), or accepts `--diff`/`--staged`, `--query "<keywords>"`, `--slug <a,b>`, `--api <Sym>`, `--severity critical,high`, `--no-fixes`. |
+| `scripts/hig_context.py` | **Default first step, with or without a file.** Emits a `<900`-token verified rule card from `rules/graph.json` + `rules/hig-rules.json`. Scans `.swift`, `.dart` (Flutter), `.tsx`/`.jsx` (React Native), and `.vue`/`.html`/`.css` (Tauri/Electron/Web) files (`--scan` groups best practices per detected component+line), or accepts `--diff`/`--staged`, `--query "<keywords>"`, `--slug <a,b>`, `--api <Sym>`, `--severity critical,high`, `--no-fixes`. |
 | `scripts/hig_lint.py` | **Tier-1 Swift & `Info.plist` linter** (24 deterministic checks; auto-uses `tree-sitter-swift` AST if installed, else stdlib). Supports `--diff`/`--staged`, `--baseline .hig-baseline.json`, `// hig-ignore: <ID>`, `--max-findings 5`, `--format compact\|xcode\|json`, `--export-swiftlint`. |
 | `scripts/hig_runtime_audit.py` | **Tier-3 Xcode runtime audit bridge.** Parses `performAccessibilityAudit()` `--xcresult <bundle>` or `xcodebuild` logs (`--stdin` / file) into compact HIG diagnostics; `--print-xctest` prints a drop-in test template. |
 | `scripts/design_md_audit.py` | **Deterministic design-system auditor** for Google Stitch `DESIGN.md` (`design.extensions.yaml`), Open Design (`manifest.json`/`tokens.css`/`design-tokens.json`), Claude Design (`design-system.json`/`tokens.json`/`README.md`), and capture packages (`theme.json`/`DESIGN.evidence.json`). Computes WCAG 2.2 contrast ratios, cross-file drift, alias resolution, & Apple HIG token floors. |
@@ -79,6 +99,9 @@ python3 "$SKILL_DIR/scripts/design_md_audit.py" path/to/DESIGN.md --show-contras
 
 ### Every page, by Apple's section
 
+These file names, minus the extension, are the valid `--slug` values. An unknown slug returns zero rules
+and no error, so check a slug against this table before concluding that no guideline exists.
+
 | Section | Files in `references/hig/` |
 | --- | --- |
 | Getting started | `design-principles.md`, `designing-for-ios.md`, `designing-for-ipados.md`, `designing-for-macos.md`, `designing-for-games.md`, `designing-for-iphone-duo.md` |
@@ -122,6 +145,9 @@ sentence: screen's job + defining trait), and **goal**. Infer when obvious; ask 
 the verdict.
 - **Web or Android-only apps:** Apply principles, foundations (accessibility, color, typography,
   layout, writing), and craft—not Apple-native platform conventions. State what applies.
+- **Nothing attached:** A question or a described screen is enough to answer. Work from the
+  rule card, state your assumptions, and skip the lenses that need an artifact (contrast, exact
+  sizes) rather than asking for one.
 - **Screenshots:** Support layout, hierarchy, and copy. Contrast/sizes need real values; mark
   sampled estimates clearly. A missing measurement is a limit, not a finding.
 
